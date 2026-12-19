@@ -29,16 +29,25 @@ describe("montarPartituras", () => {
     expect(r.map((p) => p.titulo)).toEqual(["Salmo 24 — Recordai, Senhor, meu Deus"]);
   });
 
-  it("aceita partituras PDF, MusicXML e MuseScore mas não áudios", () => {
+  it("aceita apenas PDF e exclui MusicXML, MuseScore, imagens e áudios", () => {
     const r = montarPartituras([
       f("pdf", "Hino.pdf"),
       f("xml", "Hino.xml", "text/xml"),
       f("msc", "Hino.mscz", "application/x-musescore"),
+      f("musicxml", "Hino.musicxml", "application/vnd.recordare.musicxml+xml"),
+      f("mxl", "Hino.mxl", "application/octet-stream"),
+      f("mscx", "Hino.mscx", "application/octet-stream"),
+      f("png", "Hino.png", "image/png"),
       f("mp3", "Hino.mp3", "audio/mpeg"),
       f("wav", "Hino.wav", "audio/wav"),
       f("mp4", "Hino.mp4", "*/*"),
     ]);
-    expect(r.map((p) => p.titulo)).toEqual(["Hino", "Hino (MusicXML)", "Hino (MuseScore)"]);
+    expect(r.map((p) => p.titulo)).toEqual(["Hino"]);
+  });
+
+  it("reconhece PDF pela extensão mesmo quando o Drive informa um tipo genérico", () => {
+    expect(montarPartituras([f("pdf", "Hino.PDF", "application/octet-stream")]))
+      .toEqual([{ titulo: "Hino", url: "https://drive.google.com/file/d/pdf/view?usp=drivesdk" }]);
   });
 
   it("não duplica arquivos presentes nas duas pastas", () => {

@@ -24,21 +24,10 @@ const CONHECIDAS: { id: string; titulo: string }[] = [
 /** Arquivos da pasta que não devem aparecer (Salmo 24 só em PDF). */
 const OCULTAS = new Set(["1X_5SpyQwN9h1xD2krSl4uGZ5yBnEmPJL"]);
 
-const FORMATOS: Record<string, string> = {
-  "application/x-musescore": "MuseScore",
-  "text/xml": "MusicXML",
-  "application/xml": "MusicXML",
-  "application/vnd.recordare.musicxml+xml": "MusicXML",
-  "application/vnd.recordare.musicxml": "MusicXML",
-  "audio/midi": "MIDI",
-};
-
 const linkDe = (id: string) => `https://drive.google.com/file/d/${id}/view?usp=drivesdk`;
 
 function tituloDoArquivo(file: DriveFile) {
-  const base = file.name.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_+/g, " ").trim();
-  const formato = FORMATOS[file.mimeType];
-  return formato ? `${base} (${formato})` : base;
+  return file.name.replace(/\.pdf$/i, "").replace(/_+/g, " ").trim();
 }
 
 export const PARTITURAS_FIXAS: Partitura[] = CONHECIDAS.map((p) => ({
@@ -51,7 +40,7 @@ export function montarPartituras(files: DriveFile[]): Partitura[] {
   const visiveis = [...new Map(files.filter(
     (f) => !OCULTAS.has(f.id) && (
       f.mimeType === "application/pdf" ||
-      (f.mimeType !== "application/vnd.google-apps.folder" && /\.(pdf|xml|musicxml|mxl|mscz|mscx)$/i.test(f.name))
+      (f.mimeType !== "application/vnd.google-apps.folder" && /\.pdf$/i.test(f.name))
     ),
   ).map((f) => [f.id, f])).values()];
   const porId = new Map(visiveis.map((f) => [f.id, f]));
