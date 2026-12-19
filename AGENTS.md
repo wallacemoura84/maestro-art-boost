@@ -15,4 +15,4 @@ The Gregorian chant page (/canto-gregoriano) loads exsurge from public/vendor an
 
 The Kyriale scores in public/kyriale are GregoBase GABC files (CC0) kept as downloaded; lib/gabc.ts converts Gregorio-only markup (<i>, <sp>, <clear>...) to what exsurge understands at render time, so pasted GregoBase code works the same way.
 
-The Composições page lists the Drive "Partituras" folder through a public server function that calls the linked Google Drive connection, with a ten-minute in-memory cache and a fixed fallback list in lib/partituras.ts; new uploads appear without a code change, and title overrides or hidden files are keyed by Drive file id there.
+The Composições page queries the Drive Composições folder and its Partituras subfolder through the linked Google Drive connection, paginating in a server-only helper; browser Query refreshes every ten minutes and on focus, without shared server cache, to avoid stale uploads. Keep score title overrides and hidden ids in lib/partituras.ts and exclude audio files.

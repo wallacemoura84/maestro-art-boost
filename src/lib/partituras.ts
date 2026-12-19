@@ -48,9 +48,12 @@ export const PARTITURAS_FIXAS: Partitura[] = CONHECIDAS.map((p) => ({
 
 /** Partituras novas primeiro (mais recente no topo), depois as já conhecidas na ordem do autor. */
 export function montarPartituras(files: DriveFile[]): Partitura[] {
-  const visiveis = files.filter(
-    (f) => f.mimeType !== "application/vnd.google-apps.folder" && !OCULTAS.has(f.id),
-  );
+  const visiveis = [...new Map(files.filter(
+    (f) => !OCULTAS.has(f.id) && (
+      f.mimeType === "application/pdf" ||
+      (f.mimeType !== "application/vnd.google-apps.folder" && /\.(pdf|xml|musicxml|mxl|mscz|mscx)$/i.test(f.name))
+    ),
+  ).map((f) => [f.id, f])).values()];
   const porId = new Map(visiveis.map((f) => [f.id, f]));
   const conhecidos = new Set(CONHECIDAS.map((p) => p.id));
   const novas = visiveis

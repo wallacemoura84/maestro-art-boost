@@ -1,19 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getPartituras } from "@/lib/partituras.functions";
-import { PARTITURAS_FIXAS } from "@/lib/partituras";
+import { PARTITURAS_FIXAS, type Partitura } from "@/lib/partituras";
 
+const partiturasQuery = queryOptions({
+  queryKey: ["partituras", "composicoes"],
+  queryFn: () => getPartituras(),
+  staleTime: 0,
+  refetchInterval: 10 * 60_000,
+});
 
 export const Route = createFileRoute("/composicoes")({
   staticData: { sitemap: true },
-  loader: async () => {
-    try {
-      return await getPartituras();
-    } catch {
-      return PARTITURAS_FIXAS;
-    }
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(partiturasQuery);
   },
-  errorComponent: () => <ComposicoesPage />,
-  notFoundComponent: () => <ComposicoesPage />,
+  errorComponent: () => <ComposicoesContent partituras={PARTITURAS_FIXAS} />,
+  notFoundComponent: () => <ComposicoesContent partituras={PARTITURAS_FIXAS} />,
   head: () => ({
     meta: [
       { title: "Composições — Partituras de Wallace Moura" },
@@ -51,8 +54,11 @@ function CompositionCard({ titulo, url }: { titulo: string; url: string }) {
 }
 
 function ComposicoesPage() {
-  const loaded: unknown = Route.useLoaderData();
-  const partituras = Array.isArray(loaded) && loaded.length > 0 ? loaded : PARTITURAS_FIXAS;
+  const { data } = useSuspenseQuery(partiturasQuery);
+  return <ComposicoesContent partituras={data} />;
+}
+
+function ComposicoesContent({ partituras }: { partituras: Partitura[] }) {
   return (
     <div className="relative min-h-screen overflow-x-hidden font-sans text-ink antialiased">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-slate-50 via-frost to-sky-100" />

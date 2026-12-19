@@ -28,4 +28,20 @@ describe("montarPartituras", () => {
     ]);
     expect(r.map((p) => p.titulo)).toEqual(["Salmo 24 — Recordai, Senhor, meu Deus"]);
   });
+
+  it("aceita partituras PDF, MusicXML e MuseScore mas não áudios", () => {
+    const r = montarPartituras([
+      f("pdf", "Hino.pdf"),
+      f("xml", "Hino.xml", "text/xml"),
+      f("msc", "Hino.mscz", "application/x-musescore"),
+      f("mp3", "Hino.mp3", "audio/mpeg"),
+      f("wav", "Hino.wav", "audio/wav"),
+      f("mp4", "Hino.mp4", "*/*"),
+    ]);
+    expect(r.map((p) => p.titulo)).toEqual(["Hino", "Hino (MusicXML)", "Hino (MuseScore)"]);
+  });
+
+  it("não duplica arquivos presentes nas duas pastas", () => {
+    expect(montarPartituras([f("novo", "Hino.pdf"), f("novo", "Hino.pdf")])).toHaveLength(1);
+  });
 });
