@@ -14,3 +14,5 @@ Public YouTube videos are read from the channel's official RSS feed through a pu
 The Gregorian chant page (/canto-gregoriano) loads exsurge from public/vendor and soundfont-player from unpkg only in the browser; it renders GABC to SVG and schedules notes on the AudioContext clock, so nothing chant-related runs during SSR.
 
 The Kyriale scores in public/kyriale are GregoBase GABC files (CC0) kept as downloaded; lib/gabc.ts converts Gregorio-only markup (<i>, <sp>, <clear>...) to what exsurge understands at render time, so pasted GregoBase code works the same way.
+
+The Composições page lists the Drive "Partituras" folder through a public server function that calls the linked Google Drive connection, with a ten-minute in-memory cache and a fixed fallback list in lib/partituras.ts; new uploads appear without a code change, and title overrides or hidden files are keyed by Drive file id there.

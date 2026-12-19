@@ -1,50 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { getPartituras } from "@/lib/partituras.functions";
+import { PARTITURAS_FIXAS } from "@/lib/partituras";
 
-const PARTITURAS: { titulo: string; url: string }[] = [
-  {
-    titulo: "Missa dos Santos Anjos da Guarda",
-    url: "https://drive.google.com/file/d/1tg2ulIulOkog5hk6hz0ZyRybw5iCsSes/view?usp=drivesdk",
-  },
-  {
-    titulo: "Aleluia I",
-    url: "https://drive.google.com/file/d/1lNGn8oKH-a-6NoQKt-MgPH9SRhY4KdXB/view?usp=drivesdk",
-  },
-  {
-    titulo: "Salmo 24 — Recordai, Senhor, meu Deus",
-    url: "https://drive.google.com/file/d/1A6wV4WAwm5CPzIdLDfKJJqKDVq1tHq7K/view?usp=drivesdk",
-  },
-  {
-    titulo: "Salmo 32",
-    url: "https://drive.google.com/file/d/1WsLc8a_UnzqImz0nNbe6P1nNX5GZQepn/view?usp=drivesdk",
-  },
-  {
-    titulo: "Nós somos pastores",
-    url: "https://drive.google.com/file/d/1CwDHKZpx4h34HXTFjpSBQ5vu4uPzIXDc/view?usp=drivesdk",
-  },
-  {
-    titulo: "Do casto sois modelo",
-    url: "https://drive.google.com/file/d/1J6v_kjypCv3kM1V0aDShj8i5VA412YJF/view?usp=drivesdk",
-  },
-  {
-    titulo: "O Cordeiro que está no meio do trono",
-    url: "https://drive.google.com/file/d/1e8rEo7FA1XpKxRJo8SeUOuKrbYQxR0jy/view?usp=drivesdk",
-  },
-  {
-    titulo: "A Virgem Forte",
-    url: "https://drive.google.com/file/d/1rihIgHgxfOW3jAmDda7PsmbdDJQScwCs/view?usp=drivesdk",
-  },
-  {
-    titulo: "O Cordeiro que está no meio do trono (Versão de Trabalho / Cópia Crítica)",
-    url: "https://drive.google.com/file/d/1GtnXQw6Ac7VzmAoi7wSua9juW828snIe/view?usp=drivesdk",
-  },
-  {
-    titulo: "A Virgem Forte (Versão de Trabalho / Cópia Crítica)",
-    url: "https://drive.google.com/file/d/1GuYcEOUU6xvaCU_9yFE151sI8juZL8l1/view?usp=drivesdk",
-  },
-];
 
 export const Route = createFileRoute("/composicoes")({
   staticData: { sitemap: true },
+  loader: async () => {
+    try {
+      return await getPartituras();
+    } catch {
+      return PARTITURAS_FIXAS;
+    }
+  },
+  errorComponent: () => <ComposicoesPage />,
+  notFoundComponent: () => <ComposicoesPage />,
   head: () => ({
     meta: [
       { title: "Composições — Partituras de Wallace Moura" },
@@ -82,6 +51,8 @@ function CompositionCard({ titulo, url }: { titulo: string; url: string }) {
 }
 
 function ComposicoesPage() {
+  const loaded: unknown = Route.useLoaderData();
+  const partituras = Array.isArray(loaded) && loaded.length > 0 ? loaded : PARTITURAS_FIXAS;
   return (
     <div className="relative min-h-screen overflow-x-hidden font-sans text-ink antialiased">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-slate-50 via-frost to-sky-100" />
@@ -101,7 +72,7 @@ function ComposicoesPage() {
         </p>
 
         <div className="mt-10 space-y-6">
-          {PARTITURAS.map((p) => (
+          {partituras.map((p: { titulo: string; url: string }) => (
             <CompositionCard key={p.url} titulo={p.titulo} url={p.url} />
           ))}
         </div>
